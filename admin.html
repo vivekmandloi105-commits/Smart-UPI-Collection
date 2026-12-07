@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 25%, #10b981 50%, #14b8a6 75%, #0891b2 100%);
+      min-height: 100vh;
+      color: #e2e8f0;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container { 
+      max-width: 1100px; 
+      margin: 40px auto; 
+      padding: 0 18px;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .login-box {
+      max-width: 420px;
+      margin: 80px auto;
+      background: rgba(255, 255, 255, 0.95) !important;
+      border: none !important;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 40px rgba(15, 118, 110, 0.2) !important;
+      backdrop-filter: blur(10px);
+      border-radius: 20px !important;
+    }
+    .login-box h2 {
+      color: #0891b2 !important;
+      font-size: 28px !important;
+      margin-bottom: 30px !important;
+      font-weight: 800 !important;
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+    .login-box input {
+      background: #f0f9fb !important;
+      color: #0c4a6e !important;
+      border: 2px solid #cffafe !important;
+      font-weight: 500 !important;
+      transition: all 0.3s ease !important;
+    }
+    .login-box input:focus {
+      outline: none !important;
+      border-color: #0891b2 !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.1) !important;
+    }
+    .login-box button:not(.toggle-password) {
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 50%, #10b981 100%) !important;
+      color: white !important;
+      border: none !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      margin-top: 20px !important;
+      transition: all 0.3s ease !important;
+      box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4) !important;
+    }
+    .login-box button:not(.toggle-password):hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 25px rgba(6, 182, 212, 0.5) !important;
+    }
+    .login-box button:not(.toggle-password):active {
+      transform: translateY(0) !important;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .label { color: #94a3b8; font-size: 12px; }
+    .value { font-size: 28px; font-weight: 700; margin-top: 8px; }
+    .filters {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    .filters select {
+      min-width: 240px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    th, td {
+      border-bottom: 1px solid #334155;
+      padding: 10px 8px;
+      text-align: left;
+      font-size: 13px;
+    }
+    .logout {
+      background: #ef4444;
+      color: white;
+      width: auto;
+      padding: 10px 16px;
+      border-radius: 9px;
+    }
+    .hidden { display: none; }
+    .toggle-link {
+      text-align: center;
+      margin-top: 16px;
+      color: #0c4a6e;
+      font-size: 14px;
+    }
+    .toggle-link a {
+      color: #0891b2;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .toggle-link a:hover {
+      color: #06b6d4;
+      text-decoration: underline;
+    }
+    .error-msg {
+      color: #dc2626;
+      margin-top: 12px;
+      display: none;
+      padding: 12px 14px;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+    .success-msg {
+      color: #059669;
+      margin-top: 12px;
+      display: none;
+      padding: 12px 14px;
+      background: #dcfce7;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+    .password-group {
+      position: relative;
+      margin-top: 12px;
+    }
+    .password-group input {
+      width: 100%;
+      padding: 12px 40px 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      font-size: 15px;
+      background: #0f172a;
+      color: white;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #0891b2;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 4px 6px;
+      width: auto;
+      height: auto;
+      line-height: 1;
+      margin: 0;
+      transition: all 0.3s ease;
+    }
+    .toggle-password:hover {
+      color: #06b6d4;
+      transform: translateY(-50%) scale(1.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login View -->
+    <div id="loginView" class="card login-box">
+      <h2>Admin Login</h2>
+      <input id="username" placeholder="Username" value="admin" />
+      <div class="password-group">
+        <input id="password" type="password" placeholder="Password" value="admin123" />
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('password')">👁️</button>
+      </div>
+      <button onclick="loginAdmin()">Login</button>
+      <p id="loginError" class="error-msg"></p>
+      <div class="toggle-link">
+        Don't have an account? <a onclick="toggleToRegister()">Create Account</a>
+      </div>
+    </div>
+
+    <!-- Register View -->
+    <div id="registerView" class="card login-box hidden">
+      <h2>Create Admin Account</h2>
+      <input id="regUsername" placeholder="Choose Username" />
+      <div class="password-group">
+        <input id="regPassword" type="password" placeholder="Enter Password" />
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regPassword')">👁️</button>
+      </div>
+      <div class="password-group">
+        <input id="regConfirmPassword" type="password" placeholder="Confirm Password" />
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regConfirmPassword')">👁️</button>
+      </div>
+      <button onclick="createAccount()">Create Account</button>
+      <p id="registerError" class="error-msg"></p>
+      <p id="registerSuccess" class="success-msg"></p>
+      <div class="toggle-link">
+        Already have an account? <a onclick="toggleToLogin()">Login</a>
+      </div>
+    </div>
+
+    <div id="dashboardView" class="hidden">
+      <div class="topbar">
+        <h2>Admin Dashboard</h2>
+        <button class="logout" onclick="logoutAdmin()">Logout</button>
+      </div>
+      <div class="card">
+        <div class="stats" id="stats"></div>
+
+        <div class="filters">
+          <label for="profileFilter" style="font-weight:700;">Select Profile:</label>
+          <select id="profileFilter" onchange="renderFilteredDashboard()">
+            <option value="ALL">All Profiles</option>
+          </select>
+        </div>
+
+        <div id="profileSummary"></div>
+        <h3>Profiles</h3>
+        <div id="profilesTable"></div>
+        <h3 style="margin-top:22px;">Payment History</h3>
+        <div id="historyTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tokenKey = 'smart_upi_admin_token';
+    const accountsKey = 'smart_upi_accounts';
+
+    // Toggle password visibility
+    function togglePasswordVisibility(fieldId) {
+      const field = document.getElementById(fieldId);
+      if (field.type === 'password') {
+        field.type = 'text';
+      } else {
+        field.type = 'password';
+      }
+    }
+
+    // Initialize default admin account if no accounts exist
+    function initializeAccounts() {
+      const accounts = localStorage.getItem(accountsKey);
+      if (!accounts) {
+        const defaultAccounts = {
+          admin: { password: 'admin123', createdAt: new Date().toISOString() }
+        };
+        localStorage.setItem(accountsKey, JSON.stringify(defaultAccounts));
+      }
+    }
+
+    let dashboardData = null;
+
+    // Toggle between login and register views
+    function toggleToRegister() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('registerView').classList.remove('hidden');
+      clearRegisterFields();
+    }
+
+    function toggleToLogin() {
+      document.getElementById('registerView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      clearLoginFields();
+    }
+
+    function clearLoginFields() {
+      document.getElementById('loginError').style.display = 'none';
+      document.getElementById('loginError').textContent = '';
+    }
+
+    function clearRegisterFields() {
+      document.getElementById('regUsername').value = '';
+      document.getElementById('regPassword').value = '';
+      document.getElementById('regConfirmPassword').value = '';
+      document.getElementById('registerError').style.display = 'none';
+      document.getElementById('registerSuccess').style.display = 'none';
+    }
+
+    // Create new account
+    function createAccount() {
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const errorEl = document.getElementById('registerError');
+      const successEl = document.getElementById('registerSuccess');
+
+      errorEl.style.display = 'none';
+      successEl.style.display = 'none';
+
+      // Validation
+      if (!username) {
+        errorEl.textContent = 'Username kholbi nahi ho sakta!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      if (username.length < 3) {
+        errorEl.textContent = 'Username kam se kam 3 characters hona chahiye!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      if (!password) {
+        errorEl.textContent = 'Password khali nahi ho sakta!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      if (password.length < 6) {
+        errorEl.textContent = 'Password kam se kam 6 characters hona chahiye!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errorEl.textContent = 'Passwords match nahi kar rahe!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Check if account already exists
+      const accounts = JSON.parse(localStorage.getItem(accountsKey) || '{}');
+      if (accounts[username]) {
+        errorEl.textContent = 'Ye username pehle se exist karta hai!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Create account
+      accounts[username] = {
+        password: password,
+        createdAt: new Date().toISOString()
+      };
+      localStorage.setItem(accountsKey, JSON.stringify(accounts));
+
+      successEl.textContent = '✅ Account successfully ban gaya! Ab login karo.';
+      successEl.style.display = 'block';
+
+      setTimeout(() => {
+        toggleToLogin();
+      }, 2000);
+    }
+
+    // Login with local storage accounts
+    async function loginAdmin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('loginError');
+
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+
+      if (!username || !password) {
+        errorEl.textContent = 'Username aur password dono zaroori hai!';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Check against local storage accounts first
+      const accounts = JSON.parse(localStorage.getItem(accountsKey) || '{}');
+      if (accounts[username] && accounts[username].password === password) {
+        localStorage.setItem(tokenKey, 'local_' + username);
+        localStorage.setItem('loggedInUser', username);
+        // Redirect to index.html after successful login
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Try server API if available
+      try {
+        const result = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await result.json();
+        if (!result.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem(tokenKey, data.token);
+        localStorage.setItem('loggedInUser', username);
+        // Redirect to index.html after successful login
+        window.location.href = 'index.html';
+      } catch (err) {
+        errorEl.textContent = 'Invalid username ya password!';
+        errorEl.style.display = 'block';
+      }
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(tokenKey);
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      clearLoginFields();
+    }
+
+    async function api(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const token = localStorage.getItem(tokenKey);
+      if (token) headers.Authorization = `Bearer ${token}`;
+
+      const res = await fetch(path, { ...options, headers });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+
+      if (!res.ok) {
+        throw new Error(data?.error || 'Request failed');
+      }
+      return data;
+    }
+
+    function getSelectedProfileName() {
+      const filter = document.getElementById('profileFilter');
+      return filter ? filter.value : 'ALL';
+    }
+
+    function renderProfileSummary() {
+      const summary = dashboardData?.profileSummary || [];
+      const selected = getSelectedProfileName();
+      const selectedSummary = selected === 'ALL'
+        ? {
+            totalReceived: summary.reduce((sum, item) => sum + Number(item.totalReceived || 0), 0),
+            paid: summary.reduce((sum, item) => sum + Number(item.paid || 0), 0),
+            bankTransfer: summary.reduce((sum, item) => sum + Number(item.bankTransfer || 0), 0),
+            pending: summary.reduce((sum, item) => sum + Number(item.pending || 0), 0),
+            failed: summary.reduce((sum, item) => sum + Number(item.failed || 0), 0),
+            profileName: 'All Profiles'
+          }
+        : (summary.find((item) => item.profileId === selected) || {
+            totalReceived: 0,
+            paid: 0,
+            bankTransfer: 0,
+            pending: 0,
+            failed: 0,
+            profileName: 'Selected Profile'
+          });
+
+      document.getElementById('profileSummary').innerHTML = `
+        <div class="stats" style="margin-top:12px;">
+          <div class="stat"><div class="label">Profile</div><div class="value" style="font-size:20px;">${selectedSummary.profileName || 'All Profiles'}</div></div>
+          <div class="stat"><div class="label">Total Received</div><div class="value">₹${Number(selectedSummary.totalReceived || 0).toLocaleString('en-IN')}</div></div>
+          <div class="stat"><div class="label">Paid</div><div class="value">${selectedSummary.paid || 0}</div></div>
+          <div class="stat"><div class="label">Bank Transfer</div><div class="value">${selectedSummary.bankTransfer || 0}</div></div>
+          <div class="stat"><div class="label">Pending</div><div class="value">${selectedSummary.pending || 0}</div></div>
+          <div class="stat"><div class="label">Failed</div><div class="value">${selectedSummary.failed || 0}</div></div>
+        </div>
+      `;
+    }
+
+    function renderFilteredDashboard() {
+      if (!dashboardData) return;
+      const profiles = dashboardData.profiles || [];
+      const history = dashboardData.history || [];
+      const selected = getSelectedProfileName();
+      const filteredHistory = selected === 'ALL'
+        ? history
+        : history.filter((item) => {
+            const chosen = profiles.find((p) => p.id === selected);
+            const target = String(chosen?.merchant || '').trim().toLowerCase();
+            const source = String(item.merchant || '').trim().toLowerCase();
+            return target && (source === target || source.includes(target));
+          });
+
+      document.getElementById('historyTable').innerHTML = filteredHistory.length ? `
+        <table>
+          <thead><tr><th>Date</th><th>Ref</th><th>Customer</th><th>Amount</th><th>Status</th><th>Method</th></tr></thead>
+          <tbody>${filteredHistory.map(h => `<tr><td>${h.date}</td><td>${h.ref}</td><td>${h.customer}</td><td>₹${Number(h.amount).toLocaleString('en-IN')}</td><td>${h.status}</td><td>${h.method}</td></tr>`).join('')}</tbody>
+        </table>` : '<p>No payment history found for this profile.</p>';
+
+      renderProfileSummary();
+    }
+
+    async function showDashboard() {
+      try {
+        const token = localStorage.getItem(tokenKey);
+        
+        // Check if it's a local account (starts with 'local_')
+        if (token && token.startsWith('local_')) {
+          // Show local dashboard without calling API
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('dashboardView').classList.remove('hidden');
+          
+          // Show welcome message for local account
+          document.getElementById('stats').innerHTML = `
+            <div class="stat">
+              <div class="label">Status</div>
+              <div class="value" style="font-size:16px;">✅ Logged In</div>
+            </div>
+            <div class="stat">
+              <div class="label">Account Type</div>
+              <div class="value" style="font-size:16px;">Local Admin</div>
+            </div>
+            <div class="stat">
+              <div class="label">Login Time</div>
+              <div class="value" style="font-size:14px;">${new Date().toLocaleString('en-IN')}</div>
+            </div>
+          `;
+          
+          document.getElementById('profilesTable').innerHTML = '<p style="text-align:center; color:#64748b;">Local mode - no profiles to display</p>';
+          document.getElementById('historyTable').innerHTML = '<p style="text-align:center; color:#64748b;">Local mode - no history to display</p>';
+          return;
+        }
+        
+        // Try to fetch from API for server-based accounts
+        const data = await api('/api/admin/dashboard');
+        dashboardData = data;
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.remove('hidden');
+
+        const stats = data.stats;
+        document.getElementById('stats').innerHTML = `
+          <div class="stat"><div class="label">Profiles</div><div class="value">${stats.totalProfiles}</div></div>
+          <div class="stat"><div class="label">Total Records</div><div class="value">${stats.totalRecords}</div></div>
+          <div class="stat"><div class="label">Received Amount</div><div class="value">₹${Number(stats.paidAmount).toLocaleString('en-IN')}</div></div>
+          <div class="stat"><div class="label">Pending</div><div class="value">${stats.pending}</div></div>
+          <div class="stat"><div class="label">Failed</div><div class="value">${stats.failed}</div></div>
+          <div class="stat"><div class="label">Bank Transfer</div><div class="value">${stats.bankTransfer || 0}</div></div>
+        `;
+
+        const profiles = data.profiles || [];
+        const profileFilter = document.getElementById('profileFilter');
+        profileFilter.innerHTML = '<option value="ALL">All Profiles</option>' + profiles.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+
+        document.getElementById('profilesTable').innerHTML = profiles.length ? `
+          <table>
+            <thead><tr><th>Name</th><th>Merchant</th><th>UPI</th><th>Account</th><th>IFSC</th></tr></thead>
+            <tbody>${profiles.map(p => `<tr><td>${p.name}</td><td>${p.merchant}</td><td>${p.upi}</td><td>${p.accountNumber || '—'}</td><td>${p.ifsc || '—'}</td></tr>`).join('')}</tbody>
+          </table>` : '<p>No profiles found.</p>';
+
+        renderFilteredDashboard();
+      } catch (err) {
+        logoutAdmin();
+        document.getElementById('loginError').textContent = 'Dashboard load failed: ' + err.message;
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    if (localStorage.getItem(tokenKey)) {
+      showDashboard();
+    }
+
+    // Initialize accounts on page load
+    initializeAccounts();
+  </script>
+</body>
+</html>

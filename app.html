@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart UPI Payment System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
+
+/* Login Page Styles */
+.auth-container{background:linear-gradient(135deg,#667eea 0%,#764ba2 25%,#f093fb 75%,#4facfe 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.auth-container::before{content:'';position:absolute;width:200%;height:200%;background:radial-gradient(circle,rgba(255,255,255,0.1) 1px,transparent 1px);background-size:50px 50px;animation:float 20s linear infinite}
+@keyframes float{0%{transform:translate(0,0)}100%{transform:translate(50px,50px)}}
+.auth-box{max-width:420px;width:100%;background:rgba(255,255,255,0.95);border:none;border-radius:20px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;z-index:1;backdrop-filter:blur(10px)}
+.auth-box h2{margin:0 0 30px;color:#333;font-size:28px;font-weight:800;text-align:center}
+.auth-box input,.auth-box button{width:100%;padding:14px 16px;border-radius:12px;border:2px solid #e0e0e0;margin-top:14px;font-size:15px;transition:all 0.3s ease}
+.auth-box input{background:#f8f9fa;color:#333;font-weight:500}
+.auth-box input:focus{outline:none;border-color:#667eea;background:#fff;box-shadow:0 0 0 3px rgba(102,126,234,0.1)}
+.auth-box button{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;font-weight:700;cursor:pointer;margin-top:20px}
+.auth-box button:hover{background:linear-gradient(135deg,#764ba2,#667eea);transform:translateY(-2px);box-shadow:0 10px 20px rgba(102,126,234,0.3)}
+.password-group{position:relative;margin-top:14px}
+.password-group input{width:100%;padding:14px 40px 14px 16px;border:2px solid #e0e0e0;border-radius:12px;font-size:15px;background:#f8f9fa;color:#333}
+.password-group input:focus{outline:none;border-color:#667eea;background:#fff;box-shadow:0 0 0 3px rgba(102,126,234,0.1)}
+.toggle-password{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#667eea;cursor:pointer;font-size:16px;padding:5px 8px;width:auto;height:auto;line-height:1;transition:all 0.3s}
+.toggle-password:hover{color:#764ba2}
+.error-msg{color:#e74c3c;margin-top:14px;display:none;padding:12px 14px;background:#fadbd8;border:1px solid #f5b7b1;border-radius:10px;font-weight:500}
+.success-msg{color:#27ae60;margin-top:14px;display:none;padding:12px 14px;background:#d5f4e6;border:1px solid #abebc6;border-radius:10px;font-weight:500}
+.toggle-link{text-align:center;margin-top:20px;color:#666;font-size:14px}
+.toggle-link a{color:#667eea;cursor:pointer;text-decoration:none;font-weight:700;transition:all 0.3s}
+.toggle-link a:hover{color:#764ba2;text-decoration:underline}
+
+/* Dashboard Styles */
+header{background:#111827;color:#fff;padding:20px 6%;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:22px}
+header span{font-size:12px;background:#374151;padding:7px 11px;border-radius:20px}
+nav{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 6%;display:flex}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:14px 17px;color:#475569}
+nav button.active{border-bottom-color:#2563eb;color:#2563eb;font-weight:700}
+.logout-btn{margin-left:auto !important;background:#ef4444 !important;color:#fff !important;width:auto !important;padding:10px 14px !important;border-radius:8px !important;font-weight:700;border:none !important;cursor:pointer;font-size:14px}
+.logout-btn:hover{background:#dc2626 !important}
+.user-info{margin-left:auto;margin-right:12px;color:#fff;font-size:13px;padding:14px 17px}
+
+main{max-width:1150px;margin:26px auto;padding:0 18px}
+.grid{display:grid;grid-template-columns:350px 1fr;gap:20px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:21px;box-shadow:0 5px 18px #00000009}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}
+input[readonly],select[readonly]{background:#e5e7eb;color:#475569;cursor:not-allowed;border-color:#cbd5e1}
+select{background:linear-gradient(to right,#f8f9fa 0%,#f8f9fa 95%,#667eea 95%,#667eea 100%);background-size:100% 100%;padding-right:30px;cursor:pointer;appearance:none}
+select:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,0.1)}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.primary{background:#2563eb;color:#fff}
+.primary:hover{background:#1d4ed8}
+.secondary{background:#e5e7eb;color:#172033}
+.secondary:hover{background:#d4d8de}
+.danger{background:#fee2e2;color:#991b1b}
+.danger:hover{background:#fecaca}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.actions button{flex:1}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#f8fafc;border-radius:12px;padding:12px}
+.stat small{color:#64748b}
+.stat strong{display:block;font-size:18px;margin-top:5px}
+.hidden{display:none !important}
+.barbg{height:11px;background:#e5e7eb;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar{height:100%;width:0;background:#22c55e}
+.qr{text-align:center;border:1px solid #dbe3ef;border-radius:14px;padding:16px;margin-top:16px}
+.qr img{margin:12px auto;display:block}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+.part{border:1px solid #e5e7eb;border-radius:11px;padding:13px}
+.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:800;background:#fef3c7;color:#92400e}
+.paid{background:#dcfce7;color:#166534}
+.failed{background:#fee2e2;color:#991b1b}
+.bank{margin-top:16px;padding:18px;border:2px solid #cbd5e1;border-radius:14px;background:#f8fafc}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e2e8f0}
+.row:last-child{border:0}
+.note{font-size:12px;color:#64748b;line-height:1.5}
+.invoice pre{background:#111827;color:#e5e7eb;padding:16px;border-radius:11px;overflow:auto;line-height:1.5}
+.filterbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.filterbar input,.filterbar select{width:auto;flex:1;min-width:170px}
+.history-table{width:100%;border-collapse:collapse;font-size:13px}
+.history-table th,.history-table td{padding:10px 8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+.history-table th{color:#64748b}
+.profile{border:1px solid #dbe3ef;border-radius:12px;padding:13px;margin-top:14px;background:#f8fafc}
+.empty{text-align:center;padding:35px;color:#64748b}
+.success{color:#166534}
+.warning{color:#9a3412}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.history-table{font-size:11px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- AUTH VIEWS -->
+<div id="authSection">
+  <!-- Login View -->
+  <div id="loginView" class="auth-container">
+    <div class="auth-box">
+      <h2>Admin Login</h2>
+      <input id="username" placeholder="Username" value="admin" />
+      <div class="password-group">
+        <input id="password" type="password" placeholder="Password" value="admin123" />
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('password')">👁️</button>
+      </div>
+      <button onclick="loginAdmin()">Login</button>
+      <p id="loginError" class="error-msg"></p>
+      <div class="toggle-link">
+        Don't have an account? <a onclick="toggleToRegister()">Create Account</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Register View -->
+  <div id="registerView" class="auth-container hidden">
+    <div class="auth-box">
+      <h2>Create Admin Account</h2>
+      <input id="regUsername" placeholder="Choose Username" />
+      <div class="password-group">
+        <input id="regPassword" type="password" placeholder="Enter Password" />
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regPassword')">👁️</button>
+      </div>
+      <div class="password-group">
+        <input id="regConfirmPassword" type="password" placeholder="Confirm Password" />
+        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('regConfirmPassword')">👁️</button>
+      </div>
+      <button onclick="createAccount()">Create Account</button>
+      <p id="registerError" class="error-msg"></p>
+      <p id="registerSuccess" class="success-msg"></p>
+      <div class="toggle-link">
+        Already have an account? <a onclick="toggleToLogin()">Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD VIEWS -->
+<div id="dashboardSection" class="hidden">
+  <header><h1>Smart Payment UPI Collection</h1><span>PAYMENT MANAGEMENT</span></header>
+  <nav>
+    <button id="tabDashboard" class="active" onclick="showTab('dashboard')">📊 Dashboard</button>
+    <button id="tabPayment" onclick="showTab('payment')">💳 New Payment</button>
+    <button id="tabHistory" onclick="showTab('history')">🕘 Payment History</button>
+    <button id="tabProfile" onclick="showTab('profile')">⚙️ Saved Profile</button>
+    <div class="user-info" id="userInfo"></div>
+    <button class="logout-btn" onclick="logoutUser()">🔓 Logout</button>
+  </nav>
+
+  <main>
+    <!-- Dashboard Tab -->
+    <section id="dashboardTab">
+      <div class="card">
+        <h2>Dashboard Overview</h2>
+        <div class="summary">
+          <div class="stat"><small>Today's Revenue</small><strong>₹0</strong></div>
+          <div class="stat"><small>Pending</small><strong>0</strong></div>
+          <div class="stat"><small>Profiles</small><strong id="dashboardProfilesCount">0</strong></div>
+          <div class="stat"><small>Success Rate</small><strong>0%</strong></div>
+        </div>
+        <p class="note">Quick overview of payment activity. Use the other tabs to create payments, review history, and manage saved profiles.</p>
+      </div>
+    </section>
+
+    <!-- Payment Tab -->
+    <section id="paymentTab" class="hidden">
+      <div class="grid">
+        <section class="card">
+          <h2>Create Payment</h2>
+          <label>Saved Profile</label><select id="profileSelect" onchange="loadProfile()"><option value="">Select Profile</option></select>
+          <label>Customer Name</label><input id="customer" placeholder="Customer Name">
+          <label>Total Amount (₹)</label><input id="amount" type="number" min="1" placeholder="Enter amount">
+          <label>Merchant / Recipient</label><input id="merchant" placeholder="Merchant Name" readonly>
+          <label>UPI ID</label><input id="upi" placeholder="merchant@upi" readonly>
+          <div id="savedBankDetails" class="bank hidden" style="margin-top:12px;background:#e5e7eb;border-color:#cbd5e1">
+            <h3 style="margin:0 0 10px;color:#475569">Saved Bank Details</h3>
+            <div class="row"><span>Account Holder</span><b id="savedBankHolder" style="color:#475569">—</b></div>
+            <div class="row"><span>Account Number</span><b id="savedBankAccount" style="color:#475569">—</b></div>
+            <div class="row"><span>IFSC</span><b id="savedBankIfsc" style="color:#475569">—</b></div>
+          </div>
+          <div class="actions"><button class="primary" onclick="analyze()">Analyze Payment</button><button class="secondary" onclick="resetForm()">Reset</button></div>
+          <p class="note">Below ₹10,000: split payment flow. ₹10,000 and above: bank-transfer route only.</p>
+        </section>
+        <section class="card">
+          <div class="summary">
+            <div class="stat"><small>Total</small><strong id="total">₹0</strong></div>
+            <div class="stat"><small>Collected</small><strong id="collected">₹0</strong></div>
+            <div class="stat"><small>Remaining</small><strong id="remaining">₹0</strong></div>
+            <div class="stat"><small>Status</small><strong id="status">—</strong></div>
+          </div>
+          <div class="barbg"><div id="bar" class="bar"></div></div><div id="output"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Profile Tab -->
+    <section id="profileTab" class="hidden">
+      <div class="card">
+        <h2>Saved Merchant Profiles</h2>
+        <p class="note">Save merchant/UPI details once. They stay in this browser so you can select them on future payments.</p>
+        <label>Profile Name</label><input id="profileName" placeholder="My Shop">
+        <label>Merchant / Account Name</label><input id="profileMerchant" placeholder="My Shop">
+        <label>UPI ID</label><input id="profileUpi" placeholder="myshop@upi">
+        <label>Account Number</label><input id="profileAccountNumber" placeholder="123456789012">
+        <label>IFSC Code</label><input id="profileIfsc" placeholder="SBIN0001234">
+        <div class="actions"><button class="primary" onclick="saveProfile()">💾 Save Profile</button><button class="secondary" onclick="clearProfileForm()">Clear</button></div>
+        <div id="profileList" style="margin-top:20px"></div>
+      </div>
+    </section>
+
+    <!-- History Tab -->
+    <section id="historyTab" class="hidden">
+      <div class="card">
+        <h2>Payment History</h2>
+        <div class="filterbar">
+          <select id="historyFilter" onchange="renderHistory()"><option value="ALL">All Statuses</option><option value="PAID">Paid</option><option value="PENDING">Pending</option><option value="FAILED">Failed</option><option value="BANK_TRANSFER">Bank Transfer</option></select>
+          <input id="historySearch" placeholder="Search customer / reference" oninput="renderHistory()">
+          <button class="secondary" onclick="seedSampleHistory()">Add Sample Records</button><button class="danger" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div id="historyStats"></div><div id="historyTable"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Auth Constants
+  const tokenKey = 'smart_upi_admin_token';
+  const accountsKey = 'smart_upi_accounts';
+
+  // Payment Constants
+  const LIMIT = 10000;
+  const MAX_SPLIT_AMOUNT = 2000;
+  
+  // Global State
+  let state = {};
+  let history = JSON.parse(localStorage.getItem("smartPaymentHistory") || "[]");
+  let profiles = JSON.parse(localStorage.getItem("merchantProfiles") || "[]");
+
+  // ==================== AUTH FUNCTIONS ====================
+  function initializeAccounts() {
+    const accounts = localStorage.getItem(accountsKey);
+    if (!accounts) {
+      const defaultAccounts = {
+        admin: { password: 'admin123', createdAt: new Date().toISOString() }
+      };
+      localStorage.setItem(accountsKey, JSON.stringify(defaultAccounts));
+    }
+  }
+
+  function togglePasswordVisibility(fieldId) {
+    const field = document.getElementById(fieldId);
+    field.type = field.type === 'password' ? 'text' : 'password';
+  }
+
+  function toggleToRegister() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('registerView').classList.remove('hidden');
+    clearRegisterFields();
+  }
+
+  function toggleToLogin() {
+    document.getElementById('registerView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    clearLoginFields();
+  }
+
+  function clearLoginFields() {
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginError').textContent = '';
+  }
+
+  function clearRegisterFields() {
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regPassword').value = '';
+    document.getElementById('regConfirmPassword').value = '';
+    document.getElementById('registerError').style.display = 'none';
+    document.getElementById('registerSuccess').style.display = 'none';
+  }
+
+  function createAccount() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+    const errorEl = document.getElementById('registerError');
+    const successEl = document.getElementById('registerSuccess');
+
+    errorEl.style.display = 'none';
+    successEl.style.display = 'none';
+
+    if (!username) {
+      errorEl.textContent = 'Username kholbi nahi ho sakta!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (username.length < 3) {
+      errorEl.textContent = 'Username kam se kam 3 characters hona chahiye!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (!password) {
+      errorEl.textContent = 'Password khali nahi ho sakta!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (password.length < 6) {
+      errorEl.textContent = 'Password kam se kam 6 characters hona chahiye!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      errorEl.textContent = 'Passwords match nahi kar rahe!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const accounts = JSON.parse(localStorage.getItem(accountsKey) || '{}');
+    if (accounts[username]) {
+      errorEl.textContent = 'Ye username pehle se exist karta hai!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    accounts[username] = { password: password, createdAt: new Date().toISOString() };
+    localStorage.setItem(accountsKey, JSON.stringify(accounts));
+
+    successEl.textContent = '✅ Account successfully ban gaya! Ab login karo.';
+    successEl.style.display = 'block';
+
+    setTimeout(() => {
+      toggleToLogin();
+    }, 2000);
+  }
+
+  function loginAdmin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errorEl = document.getElementById('loginError');
+
+    errorEl.style.display = 'none';
+    errorEl.textContent = '';
+
+    if (!username || !password) {
+      errorEl.textContent = 'Username aur password dono zaroori hai!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const accounts = JSON.parse(localStorage.getItem(accountsKey) || '{}');
+    if (accounts[username] && accounts[username].password === password) {
+      localStorage.setItem(tokenKey, 'local_' + username);
+      localStorage.setItem('loggedInUser', username);
+      showDashboard();
+      return;
+    }
+
+    errorEl.textContent = 'Invalid username ya password!';
+    errorEl.style.display = 'block';
+  }
+
+  function logoutUser() {
+    localStorage.removeItem(tokenKey);
+    localStorage.removeItem('loggedInUser');
+    document.getElementById('authSection').classList.remove('hidden');
+    document.getElementById('dashboardSection').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('registerView').classList.add('hidden');
+    clearLoginFields();
+  }
+
+  function showDashboard() {
+    const username = localStorage.getItem('loggedInUser');
+    if (username) {
+      document.getElementById('userInfo').textContent = 'Welcome, ' + username;
+    }
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('dashboardSection').classList.remove('hidden');
+    renderProfiles();
+  }
+
+  // ==================== PAYMENT FUNCTIONS ====================
+  const money = n => "₹" + Number(n).toLocaleString("en-IN");
+  const ref = (p = "TXN") => p + "-" + Date.now().toString().slice(-8);
+
+  async function apiRequest(path, method = "GET", body) {
+    const options = { method, headers: { "Content-Type": "application/json" } };
+    if (body !== undefined) { options.body = JSON.stringify(body); }
+    try {
+      const res = await fetch(`http://localhost:3000/api${path}`, options);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || "Request failed");
+      }
+      return res.status === 204 ? null : await res.json();
+    } catch (err) {
+      console.warn("API request failed:", err);
+      return null;
+    }
+  }
+
+  function fallbackSaveHistory() { localStorage.setItem("smartPaymentHistory", JSON.stringify(history)); }
+  function fallbackSaveProfiles() { localStorage.setItem("merchantProfiles", JSON.stringify(profiles)); }
+
+  async function saveHistory() {
+    if (!history.length) return;
+    const latest = history[0];
+    const saved = await apiRequest("/history", "POST", latest);
+    if (saved) { history[0] = saved; }
+    fallbackSaveHistory();
+  }
+
+  async function saveProfiles() {
+    localStorage.setItem("merchantProfiles", JSON.stringify(profiles));
+    if (!profiles.length) return;
+    const last = profiles[profiles.length - 1];
+    const saved = await apiRequest("/profiles", "POST", last);
+    if (saved) { profiles[profiles.length - 1] = saved; }
+  }
+
+  function addHistory(status, method, amount, customer, merchant, note = "", utr = "") {
+    const r = { id: String(Date.now() + Math.random()), ref: ref(), date: new Date().toLocaleString("en-IN"), customer, merchant, amount, status, method, note, utr: utr || "N/A" };
+    history.unshift(r);
+    saveHistory();
+    fallbackSaveHistory();
+    return r;
+  }
+
+  function updateHistory(refNo, changes) {
+    const i = history.findIndex(x => x.ref === refNo);
+    if (i >= 0) {
+      Object.assign(history[i], changes);
+      saveHistory();
+      fallbackSaveHistory();
+    }
+  }
+
+  function renderProfiles() {
+    const s = document.getElementById("profileSelect");
+    s.innerHTML = '<option value="">Select saved profile…</option>' + profiles.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join("");
+    const list = document.getElementById("profileList");
+    list.innerHTML = profiles.length ? profiles.map((p, i) => `<div class="profile"><strong>${esc(p.name)}</strong><div>${esc(p.merchant)} • ${esc(p.upi || "No UPI")}</div>${p.accountNumber || p.ifsc ? `<div class="note">A/C: ${esc(p.accountNumber || "—")} • IFSC: ${esc(p.ifsc || "—")}</div>` : ""}<br><button class="danger" style="margin-top:9px" onclick="deleteProfile(${i})">Delete</button></div>`).join("") : '<div class="empty">No saved profiles yet.</div>';
+  }
+
+  function esc(x) { return String(x).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+  async function saveProfile() {
+    const name = document.getElementById("profileName").value.trim();
+    const merchant = document.getElementById("profileMerchant").value.trim();
+    const upi = document.getElementById("profileUpi").value.trim();
+    const accountNumber = document.getElementById("profileAccountNumber").value.trim();
+    const ifsc = document.getElementById("profileIfsc").value.trim();
+
+    if (!name || !merchant || !upi) {
+      alert("Enter profile name, merchant name and UPI ID.");
+      return;
+    }
+
+    const i = profiles.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+    const p = {
+      id: (profiles[i] && profiles[i].id) || String(Date.now() + Math.random()),
+      name, merchant, upi, accountNumber, ifsc
+    };
+
+    if (i >= 0) profiles[i] = p;
+    else profiles.push(p);
+
+    const saved = await apiRequest("/profiles", "POST", p);
+    if (saved) {
+      const idx = profiles.findIndex(x => x.name.toLowerCase() === saved.name.toLowerCase());
+      if (idx >= 0) profiles[idx] = saved;
+    }
+
+    fallbackSaveProfiles();
+    renderProfiles();
+    ["profileName", "profileMerchant", "profileUpi", "profileAccountNumber", "profileIfsc"].forEach(id => document.getElementById(id).value = "");
+    alert("Profile saved.");
+  }
+
+  async function deleteProfile(i) {
+    const target = profiles[i];
+    if (!target) return;
+    const removed = await apiRequest(`/profiles/${target.id}`, "DELETE");
+    if (removed) { profiles.splice(i, 1); }
+    fallbackSaveProfiles();
+    renderProfiles();
+  }
+
+  function clearProfileForm() { ["profileName", "profileMerchant", "profileUpi", "profileAccountNumber", "profileIfsc"].forEach(id => document.getElementById(id).value = ""); }
+
+  function loadProfile() {
+    const merchantInput = document.getElementById("merchant");
+    const upiInput = document.getElementById("upi");
+    const profileSelect = document.getElementById("profileSelect");
+    const i = profileSelect.value;
+
+    if (i === "") {
+      merchantInput.value = "";
+      upiInput.value = "";
+      merchantInput.readOnly = false;
+      upiInput.readOnly = false;
+      document.getElementById("savedBankDetails").classList.add("hidden");
+      return;
+    }
+
+    const p = profiles[Number(i)];
+    merchantInput.value = p.merchant;
+    upiInput.value = p.upi;
+    merchantInput.readOnly = true;
+    upiInput.readOnly = true;
+
+    const holder = document.getElementById("savedBankHolder");
+    const account = document.getElementById("savedBankAccount");
+    const ifscBox = document.getElementById("savedBankIfsc");
+    const hasBank = p.accountNumber || p.ifsc;
+
+    if (hasBank) {
+      holder.textContent = p.merchant || "—";
+      account.textContent = p.accountNumber || "—";
+      ifscBox.textContent = p.ifsc || "—";
+      document.getElementById("savedBankDetails").classList.remove("hidden");
+    } else {
+      holder.textContent = "—";
+      account.textContent = "—";
+      ifscBox.textContent = "—";
+      document.getElementById("savedBankDetails").classList.add("hidden");
+    }
+  }
+
+  function resetForm() { location.reload(); }
+
+  function setTop(status, collected = 0) {
+    document.getElementById("collected").textContent = money(collected);
+    document.getElementById("remaining").textContent = money(Math.max(0, state.amount - collected));
+    document.getElementById("status").textContent = status;
+    document.getElementById("bar").style.width = (state.amount ? Math.min(100, collected / state.amount * 100) : 0) + "%";
+  }
+
+  function splitIntoParts(amount, maxPerPart = MAX_SPLIT_AMOUNT) {
+    const parts = [];
+    let remaining = Number(amount);
+    let partNumber = 1;
+    while (remaining > 0) {
+      const value = Math.min(maxPerPart, remaining);
+      parts.push({ n: partNumber, amount: Number(value.toFixed(2)) });
+      remaining = Number((remaining - value).toFixed(2));
+      partNumber += 1;
+    }
+    return parts;
+  }
+
+  function analyze() {
+    const selectedProfile = document.getElementById("profileSelect").value;
+    const merchant = document.getElementById("merchant").value.trim();
+    const upi = document.getElementById("upi").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!amount || amount <= 0) {
+      alert("Enter a valid amount.");
+      return;
+    }
+
+    if (selectedProfile === "" && (!merchant || !upi)) {
+      document.getElementById("output").innerHTML = '<div class="empty">Please select a saved profile before generating the QR code.</div>';
+      setTop("PENDING", 0);
+      return;
+    }
+
+    state = {
+      amount, customer: document.getElementById("customer").value.trim() || "Customer Name",
+      merchant: merchant || "Merchant Name",
+      upi: upi || "merchant@upi"
+    };
+
+    document.getElementById("total").textContent = money(amount);
+    setTop("PENDING", 0);
+    if (amount >= LIMIT) showBank();
+    else showQR();
+  }
+
+  function showQR() {
+    state.parts = splitIntoParts(state.amount, MAX_SPLIT_AMOUNT);
+    const splitInfo = state.parts.map(p => `${p.n}:${p.amount.toFixed(2)}`).join("|");
+    const compositeQrText = `upi://pay?pa=${encodeURIComponent(state.upi)}&pn=${encodeURIComponent(state.merchant)}&am=${encodeURIComponent(state.amount.toFixed(2))}&cu=INR&tn=${encodeURIComponent('Split:' + splitInfo)}`;
+
+    document.getElementById("output").innerHTML = `<div class="qr"><b>SCAN TO PAY</b><div style="font-size:23px;font-weight:800">${money(state.amount)}</div><div id="qrcode"></div><div class="note">UPI payment • ${esc(state.upi)}</div></div><h3>Receiver Split Allocation</h3><div class="parts">${state.parts.map(p => `<div class="part"><b>Part ${p.n}</b><div style="font-size:12px;color:#64748b;margin-bottom:6px">${esc(state.merchant || 'Merchant Name')}</div><div style="font-size:22px;font-weight:800;margin:6px 0">${money(p.amount)}</div><span class="pill" id="p${p.n}">PENDING</span><div style="font-size:11px;color:#64748b;margin-top:8px">Separate demo receive entry</div></div>`).join("")}</div><div class="actions"><button class="primary" onclick="simulateResult('PAID')">✓ Mark as PAID</button><button class="danger" onclick="simulateResult('FAILED')">✕ Mark as FAILED</button></div><p class="note">One combined QR is scanned by the customer, while the receiver sees each split as a separate receive entry. Each split stays within ₹2,000.</p>`;
+
+    if (window.QRCode) new QRCode(document.getElementById("qrcode"), { text: compositeQrText, width: 190, height: 190 });
+
+    addHistory("PENDING", "UPI", state.amount, state.customer, state.merchant, "Payment request created", "UTR-" + Date.now().toString().slice(-10));
+  }
+
+  function currentRecord() {
+    return history.find(x => x.customer === state.customer && x.amount === state.amount && (x.status === "PENDING" || x.status === "BANK_TRANSFER"));
+  }
+
+  function simulateResult(result) {
+    const r = currentRecord();
+    if (!r) return;
+
+    updateHistory(r.ref, {
+      status: result,
+      note: result === "PAID" ? "Provider confirmation received" : "Provider reported failure"
+    });
+
+    if (result === "PAID") {
+      setTop("PAID", state.amount);
+      state.parts?.forEach(p => {
+        const e = document.getElementById("p" + p.n);
+        if (e) {
+          e.textContent = "RECEIVED";
+          e.className = "pill paid";
+        }
+      });
+
+      const receiveEntries = state.parts || [{ n: 1, amount: state.amount }];
+      receiveEntries.forEach((p, i) => {
+        addHistory("PAID", "INTERNAL RECEIVE", p.amount, state.customer, state.merchant, "Separate demo receive entry " + (i + 1) + " of " + receiveEntries.length + " • Parent payment " + r.ref, r.ref + "-P" + (i + 1));
+      });
+
+      document.getElementById("output").insertAdjacentHTML("beforeend", `<div class="invoice" style="margin-top:18px"><h3 class="success">✓ Payment Completed</h3><pre>Customer payment: ${money(state.amount)}
+Status: PAID
+
+Receiver — Separate Demo Receive Entries
+${receiveEntries.map((p, i) => "Part " + (i + 1) + ": " + money(p.amount) + "  |  RECEIVED  |  Ref: " + r.ref + "-P" + (i + 1)).join("\n")}
+
+Total received entries: ${money(receiveEntries.reduce((a, p) => a + p.amount, 0))}
+Parent payment: ${r.ref}
+
+DEMO ONLY: these are separate internal records, not separate real bank/UPI credits.</pre></div>`);
+    } else {
+      setTop("FAILED", 0);
+      document.getElementById("output").insertAdjacentHTML("beforeend", `<div style="margin-top:16px;padding:14px;border-radius:11px;background:#fee2e2"><b>✕ PAYMENT FAILED</b><br><small>Reference: ${r.ref}</small><br><button class="secondary" style="margin-top:8px" onclick="retryPayment('${r.ref}')">↻ Retry</button></div>`);
+    }
+  }
+
+  function retryPayment(oldRef) {
+    const r = history.find(x => x.ref === oldRef);
+    if (!r) return;
+    addHistory("PENDING", "UPI RETRY", r.amount, r.customer, r.merchant, "Retry initiated");
+    state.amount = r.amount;
+    state.customer = r.customer;
+    state.merchant = r.merchant;
+    state.upi = document.getElementById("upi").value || r.merchant + "@upi";
+    setTop("PENDING", 0);
+    showQR();
+  }
+
+  function showBank() {
+    document.getElementById("output").innerHTML = `<div class="bank"><h3>🏦 Bank Transfer</h3><p><b>${money(state.amount)}</b> is above ₹10,000. QR/split flow is disabled.</p><div class="row"><span>Account Holder</span><b>${esc(state.merchant || 'Merchant Name')}</b></div><div class="row"><span>Account Number</span><b>123456789012</b></div><div class="row"><span>IFSC</span><b>SBIN0001234</b></div><p class="note">Bank transfer details for this payment.</p><button class="primary" onclick="completeBank()">✓ Mark Bank Transfer Completed</button><div id="bankDone"></div></div>`;
+    addHistory("BANK_TRANSFER", "BANK TRANSFER", state.amount, state.customer, state.merchant, "Bank transfer route shown", "UTR-" + Date.now().toString().slice(-10));
+  }
+
+  function completeBank() {
+    const r = currentRecord();
+    if (r) updateHistory(r.ref, { status: "PAID", note: "Bank transfer confirmed" });
+    setTop("PAID", state.amount);
+    document.getElementById("bankDone").innerHTML = '<p class="success"><b>✓ BANK TRANSFER COMPLETED</b></p>';
+  }
+
+  function showTab(tab) {
+    ["dashboard", "payment", "history", "profile"].forEach(t => {
+      const section = document.getElementById(t + "Tab");
+      if (section) section.classList.toggle("hidden", t !== tab);
+      const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) btn.classList.toggle("active", t === tab);
+    });
+    if (tab === "history") renderHistory();
+    if (tab === "profile") renderProfiles();
+    if (tab === "dashboard") updateDashboardSummary();
+  }
+
+  function updateDashboardSummary() {
+    const totalProfiles = profiles.length;
+    const totalHistory = history.length;
+    const totalPaid = history.filter(item => item.status === 'PAID').reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const pending = history.filter(item => item.status === 'PENDING').length;
+    const successRate = totalHistory ? Math.round((history.filter(item => item.status === 'PAID').length / totalHistory) * 100) : 0;
+
+    const cards = document.querySelectorAll('#dashboardTab .stat strong');
+    if (cards.length >= 4) {
+      cards[0].textContent = money(totalPaid);
+      cards[1].textContent = pending;
+      cards[2].textContent = totalProfiles;
+      cards[3].textContent = successRate + '%';
+    }
+  }
+
+  function renderHistory() {
+    const f = document.getElementById("historyFilter").value;
+    const q = document.getElementById("historySearch").value.toLowerCase();
+    const rows = history.filter(x => (f === "ALL" || x.status === f) && (!q || (x.customer + " " + x.ref + " " + x.merchant).toLowerCase().includes(q)));
+    const paid = history.filter(x => x.status === "PAID").reduce((a, x) => a + x.amount, 0);
+    const failed = history.filter(x => x.status === "FAILED").length;
+    const wait = history.filter(x => x.status === "PENDING").length;
+
+    document.getElementById("historyStats").innerHTML = `<div class="summary"><div class="stat"><small>Records</small><strong>${history.length}</strong></div><div class="stat"><small>Paid Value</small><strong>${money(paid)}</strong></div><div class="stat"><small>Failed</small><strong>${failed}</strong></div><div class="stat"><small>Pending</small><strong>${wait}</strong></div></div>`;
+
+    if (!rows.length) {
+      document.getElementById("historyTable").innerHTML = '<div class="empty">No payment history found.</div>';
+      return;
+    }
+
+    document.getElementById("historyTable").innerHTML = `<div style="overflow:auto"><table class="history-table"><thead><tr><th>Date</th><th>Reference</th><th>UTR ID</th><th>Customer</th><th>Amount</th><th>Method</th><th>Status</th><th>Action / Note</th></tr></thead><tbody>${rows.map(x => `<tr><td>${x.date}</td><td>${x.ref}</td><td>${esc(x.utr || "N/A")}</td><td>${esc(x.customer)}</td><td>${money(x.amount)}</td><td>${x.method}</td><td><span class="pill ${x.status === "PAID" ? "paid" : x.status === "FAILED" ? "failed" : ""}">${x.status}</span></td><td>${x.status === "FAILED" ? `<button class="secondary" onclick="retryPayment('${x.ref}')">Retry</button> ` : ""}${esc(x.note || "")}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function seedSampleHistory() {
+    [
+      ["PAID", "UPI", 4500, "Aman", "Merchant Name", "Provider confirmed"],
+      ["FAILED", "UPI", 3200, "Riya", "Merchant Name", "Provider reported failure"],
+      ["PAID", "BANK TRANSFER", 25000, "Neha", "Merchant Name", "Provider confirmed"]
+    ].forEach(x => addHistory(...x));
+    renderHistory();
+  }
+
+  function clearHistory() {
+    if (confirm("Clear all payment history?")) {
+      history = [];
+      saveHistory();
+      renderHistory();
+    }
+  }
+
+  // ==================== PAGE INITIALIZATION ====================
+  document.addEventListener('DOMContentLoaded', function() {
+    initializeAccounts();
+    const token = localStorage.getItem(tokenKey);
+    if (token) {
+      showDashboard();
+    } else {
+      document.getElementById('authSection').classList.remove('hidden');
+      document.getElementById('dashboardSection').classList.add('hidden');
+    }
+  });
+</script>
+</body>
+</html>
